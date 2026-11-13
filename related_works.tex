@@ -14,7 +14,7 @@ The optimized matrix $S$ is then converted into a symmetric non-negative matrix,
 
 Bhowmick et al. \cite{bhowmick2024dgcluster} introduced DGCluster, a modularity maximization-based approach utilizing GNNs for attributed graph clustering. A two-layer GCN with a SELU activation function generates node representations, which are constrained to a positive coordinate space to facilitate similarity computations. Using cosine similarity, an extended modularity function is defined, and the loss is set as its negative. The final clustering is performed on these representations using the BIRCH hierarchical clustering algorithm \cite{zhang1996birch}, which does not require a predefined number of clusters.
 
-He et al. \cite{he2024detecting} presented a unified framework called SSAGCN (Self-Supervised Adaptive Graph Convolutional Network). Given an input attributed graph $G(V,E,A,X)$, an auxiliary graph $G(V,E_a,A_a,X)$ is constructed using k-nearest neighbors based on feature cosine similarity. Both graphs are fed into weight-sharing GCNs, and the resulting representations are combined via an attention mechanism. The loss function uses a dual decoder mechanism combining modularity maximization, adjacency reconstruction, and feature reconstruction. Nodes are assigned to clusters based on maximum membership scores.
+He et al. \cite{he2024detecting} presented a unified framework called Self-Supervised Adaptive Graph Convolutional Network (SSAGCN). Given an input attributed graph $G(V,E,A,X)$, an auxiliary graph $G(V,E_a,A_a,X)$ is constructed using k-nearest neighbors based on feature cosine similarity. Both graphs are fed into weight-sharing GCNs, and the resulting representations are combined via an attention mechanism. The loss function uses a dual decoder mechanism combining modularity maximization, adjacency reconstruction, and feature reconstruction. Finally, nodes are assigned to clusters based on maximum membership scores.
 
 A prominent work in attributed graph clustering, which serves as a core foundation for this research, is the NOCD algorithm proposed by Shchur and Günnemann \cite{nocd2019}. It integrates GNNs with a Probabilistic Bernoulli-Poisson Generative Model. Given $G(A, X)$, a GNN parameterized by $\theta$ extracts the cluster membership matrix $F = GNN_{\theta}(A, X)$. Where $F \in \mathbb{R}^{n \times C}\ge 0$ indicates the assignment intensity of nodes to clusters. The GNN is a two-layer GCN with ReLU activation as Equation \ref{eq:gnn-nocd}:
 \begin{equation}
@@ -41,7 +41,7 @@ Because real-world graphs are typically sparse, non-edges heavily dominate the l
 	L_{A}(F) = -E_{(U,V)\sim P_E}[\log(1-\exp(-F_uF_v^T))] + E_{(u,v)\sim P_N}[F_uF_v^T]
 	\label{eq:loss-nocd-normalized}
 \end{equation}
-Final clusters are obtained by thresholding $F$ with a hyperparameter $\varphi=0.5$.
+The final clusters are obtained by thresholding $F$ using a hyperparameter $\varphi$, which was set to 0.5 in the original NOCD study.
 
 \subsection{Protein Complex Prediction}
 Methods for predicting protein complexes in PPI networks can be broadly categorized into network-based approaches and biological context-aware approaches.
@@ -49,15 +49,15 @@ Methods for predicting protein complexes in PPI networks can be broadly categori
 \subsubsection{Network-based Methods}
 These methods rely solely on the structural topology of the PPI network and, as noted earlier, are typically classified into two main approaches: divisive and agglomerative.
 \begin{itemize}
-	\item \textbf{Divisive methods}: These iteratively partition the network into sub-networks. A widely used algorithm is the Markov Clustering Algorithm (MCL) \cite{2012markov}, which uses random walks to identify dense subgraphs.
+	\item \textbf{Divisive methods}: These methods iteratively partition the network into sub-networks. A widely used algorithm is the Markov Clustering Algorithm (MCL) \cite{2012markov}, which uses random walks to identify dense subgraphs.
 	\item \textbf{Agglomerative methods}: Starting with seed proteins, these methods expand to form complexes. CPNM \cite{2020motif} uses network motifs to represent protein roles. ClusterONE \cite{2012clusterone} grows highly cohesive groups from high-degree seed proteins. MCODE \cite{2003mcode} uses a three-stage process of vertex weighting, complex prediction, and post-processing based on connectivity criteria.
 \end{itemize}
 
 \subsubsection{Biological Context-aware Methods}
 Incorporating supplementary biological data significantly improves prediction accuracy. For instance, PCIA \cite{2013PCIA} integrates GO annotations with network topology, while Zhang et al. \cite{2019integrating} demonstrated the correlation between complex formation and co-expression.
 \begin{itemize}
-	\item \textbf{Core-attachment methods}: These assume complexes consist of a highly co-expressed core and attached peripheral proteins. COACH \cite{2009core} identifies core proteins and subsequently attaches others to form biologically meaningful modules. CORE \cite{2009predicting} works similarly while scoring the significance of identified modules. Recently, CO-DPC utilized gene expression profiles alongside PPI networks under this paradigm.
-	\item \textbf{Functional information-based algorithms}: These leverage heterogeneous functional data. PCP \cite{2008PCP} weights the PPI network using structural information, finds maximal cliques, and merges them based on inter-cluster density. Berahmand et al. \cite{berahmand2021spectral} proposed TADW-SC, which uses the TADW algorithm \cite{yang2015network} to extract joint embeddings from both the PPI structure and GO annotations, subsequently applying spectral clustering. 
+  \item \textbf{Core-attachment methods}: These assume complexes consist of a highly co-expressed core and attached peripheral proteins. COACH \cite{2009core} identifies core proteins and subsequently attaches others to form biologically meaningful modules. CORE \cite{2009predicting} works similarly while scoring the significance of identified modules. Moreover,CO-DPC~\cite{xiao2019novel} utilized gene expression profiles alongside PPI networks under this paradigm.
+	\item \textbf{Functional information-based algorithms}: These methods leverage heterogeneous functional data. PCP \cite{2008PCP} weights the PPI network using structural information, finds maximal cliques, and merges them based on inter-cluster density. Berahmand et al. \cite{berahmand2021spectral} proposed TADW-SC, which uses the TADW algorithm \cite{yang2015network} to extract joint embeddings from both the PPI structure and GO annotations, subsequently applying spectral clustering. 
 \end{itemize}
 Other strategies successful in general graph processing, such as representation learning \cite{2019hierarchical, 2018embeding} and matrix factorization \cite{2020integrative}, have also been adapted for this domain.
 
@@ -68,7 +68,7 @@ AdaPPI combines a GCN with an adaptive node-level representation learning strate
 
 Let \(X \in \mathbb{R}^{n \times m}\) denote the binary GO feature matrix, where \(n\) is the number of proteins and \(m\) is the number of GO terms. Let \(A \in \{0,1\}^{n \times n}\) be the adjacency matrix of the PPI network and \(D \in \mathbb{R}^{n \times n}\) be the diagonal degree matrix. The graph Laplacian is then defined as \(L = D - A\). By eigenvalue decomposition, \(L\) can be written as \(L = U \Lambda U^{-1}\), where \(U\) contains the eigenvectors and \(\Lambda\) is the diagonal matrix of eigenvalues. Based on this decomposition, the \(k\)-th graph convolution for node \(i\) is computed using Equation \ref{eq:node-rep-adappi}, where $p(\lambda_i) =1-\frac{1}{2}\lambda_i$ denotes the spectral filter.
 \begin{equation}
-	h_i^k = G^k X_i = U, p(\Lambda)^k, U^{-1} X_i
+	h_i^k = G^k X_i = U p(\Lambda)^k U^{-1} X_i
 	\label{eq:node-rep-adappi}
 \end{equation}
  An RNN is then used to estimate the smoothness weight of each node at step \(k\) as \(q_i^k = \sigma\!\left(w_q \cdot f_0(h_i^k) + b_q\right)\). Given a threshold \(\epsilon\), the convolution process continues until \(\sum_{k=1}^{K} q_i^k \leq \epsilon\). Finally, the representation of node \(i\) is obtained by Equation \ref{eq:node-rep-adaptive-adappi}. 

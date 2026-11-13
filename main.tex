@@ -2,7 +2,12 @@
 
 % --- Packages ---
 \usepackage{lipsum} % For generating placeholder text
-\usepackage{hyperref} % For clickable links
+\usepackage[
+    colorlinks=true,
+    citecolor=blue,
+    linkcolor=blue,
+    urlcolor=blue
+]{hyperref}
 \usepackage{anyfontsize}
 \usepackage{t1enc}
 \usepackage[T1]{fontenc}
@@ -14,10 +19,11 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{array}
+\usepackage{makecell}
 
 \renewcommand{\arraystretch}{1.2}
 % --- Title Information ---
-\title{Your Article Title Here}
+\title{The paper}
 \author{Your Name \\ \texttt{email@example.com}}
 \date{\today}
 
@@ -43,7 +49,14 @@
 	
 	\input{conclusion.tex}
 	
-	\bibliographystyle{plain}
+	\bibliographystyle{unsrt}
 	\bibliography{references}
+
+  \appendix
+  \onecolumn
+  \renewcommand{\thetable}{A.\arabic{table}}
+\setcounter{table}{0}
+
+  \input{appendix_a.tex}
 	
 \end{document}

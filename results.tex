@@ -1,27 +1,12 @@
 
-
-\section{Results and Discussion}
-
-In this section, we conduct a series of experiments to evaluate the proposed approach for functional module identification in PPI networks. We first investigate the effects of different loss functions and GNN architectures to identify the most suitable model configuration. Based on the results of this comparison, we further examine the aggregation mechanisms of JKNet and conduct an ablation study to evaluate the effect of different activation functions on model performance. The experimental analysis is organized into the following stages:
-
-\begin{itemize}
-	\item Comparing the performance of different loss functions and GNN architectures
-	\item Analyzing the effect of different JKNet aggregation mechanisms
-	\item Comparing the performance of different activation functions
-\end{itemize}
-
-These experiments are conducted on three PPI datasets: Collins, Krogan-Core, and DIP, which are used for model architecture selection. BioGRID and Krogan-Extended are excluded from this stage and are subsequently used in the final comparison with existing methods. The improvements observed in the final results on these additional datasets provide further evidence supporting the effectiveness of the selected architecture and its suitability for functional module identification. In all experiments, binary GO features are used as input features from MF and BP subgraphs, and a threshold of $0.3$ is applied to the affiliation matrix to identify functional modules. The models are trained for 2,000 epochs on the Collins and Krogan-Core datasets and 5,000 epochs on the DIP dataset to accommodate the differences in dataset size.
-
-Following these experiments, we evaluate the proposed threshold aggregation strategy for extracting functional modules from the affiliation matrix. Finally, we compare the performance of the selected model with existing methods from the literature to assess its effectiveness relative to previously proposed approaches.
-
-\begin{table*}[h]
+\begin{table*}[!h]
 	\centering
 	\caption{Performance of the GNN architectures and loss functions across the Collins, Krogan-Core, and DIP datasets}
 	\vspace{2mm}
 	\label{table:loss_arch_results}
 	\footnotesize
 	\vspace{2mm}
-	\begin{tabular}{c| c c c | c c c c c c}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c| c c c | c c c c c c@{}}
 		\hline
 		\textbf{Dataset} & \textbf{GNN} & \textbf{Loss} & $\boldsymbol{\lambda}$
 		& \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{Acc} & \textbf{NCP} & \textbf{NCB}
@@ -141,56 +126,67 @@ Following these experiments, we evaluate the proposed threshold aggregation stra
 		\\
 		
 		\hline
-	\end{tabular}
+	\end{tabular*}
 \end{table*}
+
+\section{Results and Discussion}
+
+In this section, we conduct a series of experiments to evaluate the proposed approach for functional module identification in PPI networks. We first investigate the effects of different loss functions and GNN architectures to identify the most suitable model configuration. Based on the results of this comparison, we further examine the aggregation mechanisms of JKNet and conduct an ablation study to evaluate the effect of different activation functions on model performance. The experimental analysis is organized into the following stages:
+
+\begin{itemize}
+	\item Comparing the performance of different loss functions and GNN architectures
+	\item Analyzing the effect of different JKNet aggregation mechanisms
+	\item Comparing the performance of different activation functions
+\end{itemize}
+
+These experiments are conducted on three PPI datasets: Collins, Krogan-Core, and DIP, which are used for model architecture selection. BioGRID and Krogan-Extended are excluded from this stage and are subsequently used in the final comparison with existing methods. The improvements observed in the final results on these additional datasets provide further evidence supporting the effectiveness of the selected architecture and its suitability for functional module identification. In all experiments, binary GO features are used as input features from MF and BP subgraphs, and a threshold of $0.3$ is applied to the affiliation matrix to identify functional modules. The models are trained for 2,000 epochs on the Collins and Krogan-Core datasets and 5,000 epochs on the DIP dataset to accommodate the differences in dataset size.
+
+Following these experiments, we evaluate the proposed threshold aggregation strategy for extracting functional modules from the affiliation matrix. Finally, we compare the performance of the selected model with existing methods from the literature to assess its effectiveness relative to previously proposed approaches.
+
+
 
 
 \subsection{Comparing the performance of loss functions and graph neural network architecture}
 
-In this experiment, we compare the proposed loss functions, W-NOCD and HO-NOCD, with the original NOCD loss using GCN and GAT architectures. The evaluation is conducted on the Collins, Krogan-Core, and DIP datasets, selected to represent different PPI network sizes and characteristics. Binary GO annotations derived from the BP and MF subgraphs are used as input features, and a fixed threshold of $0.3$ is applied to the learned protein–community membership matrix to identify functional modules. The results are presented in Table~\ref{table:loss_arch_results}.
+In this experiment, we compare the proposed loss functions, W-NOCD and HO-NOCD, with the original NOCD loss using GCN and GAT architectures. The results are presented in Table~\ref{table:loss_arch_results}. Overall, W-NOCD combined with GAT achieves the highest F1-score across all evaluated datasets. W-NOCD also consistently improves F1-score over the original NOCD loss when used with GCN, highlighting the benefits of incorporating interaction weights into the loss function. In contrast, HO-NOCD does not consistently outperform the original loss, and increasing $\lambda$ generally leads to poorer performance. Although some configurations yield modest improvements, the higher-order formulation provides less consistent benefits than W-NOCD under the settings considered.
 
-Overall, W-NOCD combined with GAT achieves the highest F1-score across all evaluated datasets. W-NOCD also consistently improves F1-score over the original NOCD loss when used with GCN, highlighting the benefits of incorporating interaction weights into the loss function. In contrast, HO-NOCD does not consistently outperform the original loss, and increasing $\lambda$ generally leads to poorer performance. Although some configurations yield modest improvements, the higher-order formulation provides less consistent benefits than W-NOCD under the settings considered.
+The precision and recall results further demonstrate the favorable balance achieved by W-NOCD, particularly when combined with GAT. Although accuracy varies across configurations, the consistent superiority in F1-score supports selecting GAT with W-NOCD as the final model. To further investigate the choice of GNN architecture, we also evaluate GATv2~\cite{2021gatv2} and SuperGAT~\cite{2022supergat} using binary GO annotations. As reported in Appendix Table~\ref{table:GATv2-SuperGAT}, neither variant outperforms the standard GAT, further supporting its selection for functional module identification.
 
-The precision and recall results further demonstrate the favorable balance achieved by W-NOCD, particularly when combined with GAT. Although accuracy varies across configurations, the consistent superiority in F1-score supports selecting GAT with W-NOCD as the final model. To further investigate the choice of GNN architecture, we also evaluate GATv2 and SuperGAT using binary GO annotations. As reported in Appendix~\ref{}, neither variant outperforms the standard GAT, further supporting its selection for functional module identification.
+\begin{table*}[!h]
+    \centering
+    \caption{Comparison of the GAT baseline and JKNet aggregation mechanisms using binary GO features and the W-NOCD loss}
+    \label{table:jknet_binary}
+    \footnotesize
+    \vspace{2mm}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c|c|c|c|c|c|c|c@{}}
+        \hline
+        \textbf{Dataset} & \textbf{Architecture} & \textbf{Precision} &
+        \textbf{Recall} & \textbf{F1} & \textbf{Accuracy} &
+        \textbf{NCP} & \textbf{NCB} \\
+        \hline
 
+        \multirow{4}{*}{Collins}
+        & GAT (baseline) & 0.879 & 0.630 & \textbf{0.734} & 0.292 & 240 & 349 \\
+        & JKNet-MaxPooling & 0.849 & 0.511 & 0.638 & 0.271 & 163 & 283 \\
+        & JKNet-Concatenation & 0.795 & \textbf{0.671} & 0.728 & \textbf{0.294} & \textbf{267} & \textbf{372} \\
+        & JKNet-LSTM Attention & \textbf{0.898} & 0.509 & 0.650 & 0.268 & 193 & 282 \\
+        \hline
 
-\begin{table*}[t]
-	\centering
-	\caption{Comparison of the GAT baseline and JKNet aggregation mechanisms using binary GO features and the W-NOCD loss}
-	\label{table:jknet_binary}
-	\footnotesize
-	\vspace{2mm}
-	\begin{tabular}{c|c|c|c|c|c|c|c}
-		\hline
-		\textbf{Dataset} & \textbf{Architecture} & \textbf{Precision} &
-		\textbf{Recall} & \textbf{F1} & \textbf{Accuracy} &
-		\textbf{NCP} & \textbf{NCB} \\
-		\hline
-		
-		\multirow{4}{*}{Collins}
-		& GAT (baseline) & 0.879 & 0.630 & \textbf{0.734} & 0.292 & 240 & 349 \\
-		& JKNet-MaxPooling & 0.849 & 0.511 & 0.638 & 0.271 & 163 & 283 \\
-		& JKNet-Concatenation & 0.795 & \textbf{0.671} & 0.728 & \textbf{0.294} & \textbf{267} & \textbf{372} \\
-		& JKNet-LSTM Attention & \textbf{0.898} & 0.509 & 0.650 & 0.268 & 193 & 282 \\
-		\hline
-		
-		\multirow{4}{*}{Krogan-Core}
-		& GAT (baseline) & \textbf{0.655} & \textbf{0.605} & \textbf{0.629} & 0.261 & \textbf{266} & \textbf{363} \\
-		& JKNet-MaxPooling & 0.534 & 0.572 & 0.552 & 0.270 & 211 & 343 \\
-		& JKNet-Concatenation & 0.542 & 0.572 & 0.557 & \textbf{0.269} & 217 & 343 \\
-		& JKNet-LSTM Attention & 0.526 & 0.595 & 0.558 & 0.268 & 245 & 357 \\
-		\hline
-		
-		\multirow{4}{*}{DIP}
-		& GAT (baseline) & 0.523 & 0.506 & 0.515 & 0.242 & 212 & 392 \\
-		& JKNet-MaxPooling & 0.517 & 0.541 & 0.529 & \textbf{0.265} & 194 & 419 \\
-		& JKNet-Concatenation & \textbf{0.530} & 0.545 & \textbf{0.537} & 0.254 & 204 & 422 \\
-		& JKNet-LSTM Attention & 0.498 & \textbf{0.579} & 0.535 & 0.255 & \textbf{216} & \textbf{448} \\
-		\hline
-	\end{tabular}
+        \multirow{4}{*}{Krogan-Core}
+        & GAT (baseline) & \textbf{0.655} & \textbf{0.605} & \textbf{0.629} & 0.261 & \textbf{266} & \textbf{363} \\
+        & JKNet-MaxPooling & 0.534 & 0.572 & 0.552 & 0.270 & 211 & 343 \\
+        & JKNet-Concatenation & 0.542 & 0.572 & 0.557 & \textbf{0.269} & 217 & 343 \\
+        & JKNet-LSTM Attention & 0.526 & 0.595 & 0.558 & 0.268 & 245 & 357 \\
+        \hline
+
+        \multirow{4}{*}{DIP}
+        & GAT (baseline) & 0.523 & 0.506 & 0.515 & 0.242 & 212 & 392 \\
+        & JKNet-MaxPooling & 0.517 & 0.541 & 0.529 & \textbf{0.265} & 194 & 419 \\
+        & JKNet-Concatenation & \textbf{0.530} & 0.545 & \textbf{0.537} & 0.254 & 204 & 422 \\
+        & JKNet-LSTM Attention & 0.498 & \textbf{0.579} & 0.535 & 0.255 & \textbf{216} & \textbf{448} \\
+        \hline
+    \end{tabular*}
 \end{table*}
-
-
 
 \subsection{Analyzing the JKNet Mechanism}
 
@@ -201,112 +197,49 @@ The results show that concatenation achieves the highest F1-score on Collins and
 Overall, concatenation is a competitive aggregation mechanism, particularly on Collins, where its advantage is more pronounced. However, none of the JKNet strategies consistently outperforms the standard GAT architecture evaluated in the preceding experiments. This suggests that aggregating representations from multiple layers does not necessarily improve functional module identification in the considered settings.
 
 
-\begin{table*}[t]
-	\centering
-	\caption{Performance of different activation functions using binary GO features across three PPI datasets}
-	\label{table:activation_binary_go}
-	\footnotesize
-	\vspace{2mm}
-		\begin{tabular}{c|c|c|c|c|c|c|c}
-			\hline
-			\textbf{Dataset} &
-			\textbf{Activation} &
-			\textbf{Precision} &
-			\textbf{Recall} &
-			\textbf{F1} &
-			\textbf{Accuracy} &
-			\textbf{NCP} &
-			\textbf{NCB} \\
-			\hline
-			\multirow{3}{*}{Collins}
-			& ELU  & \textbf{0.922} & 0.403 & 0.560 & 0.240 & 71  & 223 \\
-			& GELU & 0.852 & 0.455 & 0.593 & 0.270 & 98  & 252 \\
-			& ReLU & 0.889 & \textbf{0.563} & \textbf{0.689} & \textbf{0.286} & \textbf{112} & \textbf{312} \\
-			\hline
-			\multirow{3}{*}{Krogan-Core}
-			& ELU  & \textbf{0.706} & 0.468 & 0.563 & 0.225 & 137 & 281 \\
-			& GELU & 0.675 & 0.560 & \textbf{0.612} & 0.254 & \textbf{237} & 336 \\
-			& ReLU & 0.632 & \textbf{0.590} & 0.610 & \textbf{0.263} & 208 & \textbf{354} \\
-			\hline
-			\multirow{3}{*}{DIP}
-			& ELU  & \textbf{0.667} & 0.283 & 0.397 & 0.187 & 102 & 219 \\
-			& GELU & 0.605 & 0.479 & 0.535 & 0.233 & \textbf{233} & 371 \\
-			& ReLU & 0.614 & \textbf{0.522} & \textbf{0.564} & \textbf{0.240} & 199 & \textbf{404} \\
-			\hline
-		\end{tabular}
-\end{table*}
-
-\subsection{Comparing the Activation Functions}
-
-In this experiment, we investigate the effect of ReLU, ELU, and GELU activation functions on functional module identification using binary GO annotations and GO2Vec embeddings across five PPI datasets. The results in Table~\ref{table:activation_function_comparison} illustrate how activation function performance varies with the input representation and dataset characteristics.
-
-For binary GO features, ReLU achieves the highest F1-score on most datasets, while GELU performs best on Krogan-Core and Krogan-Extended. Similarly, ReLU generally provides higher recall, whereas ELU tends to favor precision at the expense of recall. When GO2Vec embeddings are used, ReLU achieves the highest F1-score on four datasets and consistently yields the highest recall, while ELU performs best on Collins. These findings indicate that ReLU offers a more favorable balance between precision and recall across different datasets and feature representations.
-
-Overall, binary GO features generally outperform GO2Vec embeddings in terms of F1-score, particularly when combined with ReLU. Although ELU and GELU occasionally achieve higher precision or accuracy, these improvements do not consistently translate into better overall performance. Therefore, ReLU is selected for subsequent experiments due to its consistently strong F1-score and recall across the evaluated datasets.
-
-
-
-
-
-% appendix table:
-\begin{table*}[t]
-	\centering
-	\caption{Performance of different activation functions using GO2Vec features across three PPI datasets}
-	\label{table:activation_go2vec}
-	\footnotesize
-	\vspace{2mm}
-	\resizebox{\textwidth}{!}{
-		\begin{tabular}{c|c|c|c|c|c|c|c}
-			\hline
-			\textbf{Dataset} &
-			\textbf{Activation} &
-			\textbf{Precision} &
-			\textbf{Recall} &
-			\textbf{F1} &
-			\textbf{Accuracy} &
-			\textbf{NCP} &
-			\textbf{NCB} \\
-			\hline
-			\multirow{3}{*}{Collins}
-			& ELU  & 0.882 & \textbf{0.435} & \textbf{0.583} & 0.257 & \textbf{60} & \textbf{241} \\
-			& GELU & 0.892 & 0.366 & 0.520 & \textbf{0.286} & 58  & 203 \\
-			& ReLU & \textbf{0.903} & 0.339 & 0.493 & 0.249 & 56  & 188 \\
-			\hline
-			\multirow{3}{*}{Krogan-Core}
-			& ELU  & \textbf{0.902} & 0.225 & 0.360 & 0.188 & 37  & 135 \\
-			& GELU & 0.792 & 0.348 & 0.484 & 0.236 & 76  & 209 \\
-			& ReLU & 0.658 & \textbf{0.535} & \textbf{0.590} & \textbf{0.264} & \textbf{158} & \textbf{321} \\
-			\hline
-			\multirow{3}{*}{DIP}
-			& ELU  & 0.714 & 0.071 & 0.129 & 0.116 & 15  & 55 \\
-			& GELU & \textbf{0.782} & 0.211 & 0.332 & 0.177 & 61  & 163 \\
-			& ReLU & 0.674 & \textbf{0.380} & \textbf{0.486} & \textbf{0.220} & \textbf{116} & \textbf{294} \\
-			\hline
-		\end{tabular}
-	}
+\begin{table*}[!h]
+    \centering
+    \caption{Performance of different activation functions using binary GO features across three PPI datasets}
+    \label{table:activation_binary_go}
+    \footnotesize
+    \vspace{2mm}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c|c|c|c|c|c|c|c@{}}
+        \hline
+        \textbf{Dataset} &
+        \textbf{Activation} &
+        \textbf{Precision} &
+        \textbf{Recall} &
+        \textbf{F1} &
+        \textbf{Accuracy} &
+        \textbf{NCP} &
+        \textbf{NCB} \\
+        \hline
+        \multirow{3}{*}{Collins}
+        & ELU  & \textbf{0.922} & 0.403 & 0.560 & 0.240 & 71  & 223 \\
+        & GELU & 0.852 & 0.455 & 0.593 & 0.270 & 98  & 252 \\
+        & ReLU & 0.889 & \textbf{0.563} & \textbf{0.689} & \textbf{0.286} & \textbf{112} & \textbf{312} \\
+        \hline
+        \multirow{3}{*}{Krogan-Core}
+        & ELU  & \textbf{0.706} & 0.468 & 0.563 & 0.225 & 137 & 281 \\
+        & GELU & 0.675 & 0.560 & \textbf{0.612} & 0.254 & \textbf{237} & 336 \\
+        & ReLU & 0.632 & \textbf{0.590} & 0.610 & \textbf{0.263} & 208 & \textbf{354} \\
+        \hline
+        \multirow{3}{*}{DIP}
+        & ELU  & \textbf{0.667} & 0.283 & 0.397 & 0.187 & 102 & 219 \\
+        & GELU & 0.605 & 0.479 & 0.535 & 0.233 & \textbf{233} & 371 \\
+        & ReLU & 0.614 & \textbf{0.522} & \textbf{0.564} & \textbf{0.240} & 199 & \textbf{404} \\
+        \hline
+    \end{tabular*}
 \end{table*}
 
 
-\subsection{Aggregated Thresholding and Input Features}
-
-This subsection investigates the effects of input feature representation and threshold selection on the performance of the proposed method across all five PPI datasets. Specifically, we examine the contribution of binary GO features and GO2Vec embeddings, both individually and in combination, under two thresholding strategies: a fixed threshold of $0.3$ and the proposed aggregated thresholding mechanism. The results are presented in Table~\ref{table:merge-thresholds-results}, providing an ablation analysis of the input features and thresholding strategy.
-
-The results demonstrate the effectiveness of the proposed aggregated thresholding strategy across all five datasets and different feature configurations. Compared with using a fixed threshold, aggregation consistently improves recall and F1-score, regardless of the input feature representation. This indicates that combining predictions obtained at different thresholds enables the model to identify a broader range of functional modules, including those that might be missed when relying on a single threshold. Although this improvement is generally accompanied by a slight reduction in precision, the overall increase in F1-score suggests a more favorable balance between precision and recall. Furthermore, accuracy also improves across all datasets and feature configurations, providing additional evidence of the benefits of the aggregation strategy.
-
-Regarding input feature representations, combining binary GO features with GO2Vec embeddings consistently achieves the highest F1-score among the three feature configurations across all five datasets, under both thresholding strategies. This observation highlights the complementary nature of these representations. While binary GO features encode the presence or absence of functional annotations, GO2Vec embeddings capture semantic relationships between GO terms. Their combination therefore provides the model with complementary functional information, leading to more effective identification of protein functional modules. Although individual feature representations may achieve higher precision in some cases, their combination provides a better overall balance between precision and recall.
-
-Finally, the combination of binary GO features and GO2Vec embeddings with the aggregated thresholding strategy achieves the best F1-score across all five datasets. This finding demonstrates that the benefits of integrating complementary biological features are further enhanced by the proposed threshold aggregation mechanism. In particular, the combined strategy improves the identification of functional modules while maintaining a favorable balance between precision and recall. Based on these observations, we adopt the combination of binary GO features and GO2Vec embeddings together with the aggregated thresholding strategy as the final configuration of our proposed method.
-
-
-
-\begin{table*}[t]
+\begin{table*}[!h]
 	\centering
 	\caption{Performance comparison between a fixed threshold and the aggregated threshold strategy using different input features. Results for the other thresholds are provided in the Appendix for fair comparison.}
 	\label{table:merge-thresholds-results}
 	\footnotesize
 	\vspace{2mm}
-	\resizebox{\textwidth}{!}{
-		\begin{tabular}{l|cccc|cccc}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l|cccc|cccc@{}}
 			\toprule
 			\multirow{2}{*}{\textbf{Dataset--Features}}
 			& \multicolumn{4}{c|}{\textbf{Fixed Threshold (0.3)}}
@@ -376,23 +309,20 @@ Finally, the combination of binary GO features and GO2Vec embeddings with the ag
 			& \textbf{0.621} & 0.558 & 0.588 & 0.244
 			& 0.601 & \textbf{0.638} & \textbf{0.619} & \textbf{0.265} \\
 			\bottomrule
-		\end{tabular}
-	}
+		\end{tabular*}
 \end{table*}
 
-\subsection{Comparing to Other Methods}
+\subsection{Comparing the Activation Functions}
 
-To evaluate the effectiveness of the proposed method, we compare its performance with several existing approaches for protein functional module identification across five PPI datasets. The comparison includes traditional clustering algorithms, such as MCODE, MCL, ClusterOne, CMC, and COACH, as well as methods based on network representation learning and graph neural networks, including TADW-SC, GANE, DPCMNE, R-GMM-VGAE, Protein-AGC, and AdaPPI. For a fair comparison, the baseline results are adopted from AdaPPI~\cite{adappi}, and the results of the proposed method are obtained using the selected GAT architecture, W-NOCD loss, combined binary GO and GO2Vec features, and the proposed aggregated thresholding strategy. The results are presented in Table~\ref{table:results-comparison}.
+In this experiment, we investigate the effect of ReLU, ELU, and GELU activation functions on functional module identification using binary GO annotations across three PPI datasets. The results in Table~\ref{table:activation_binary_go} demonstrate that the impact of activation functions varies across datasets.
 
-As shown in the table, the proposed method achieves the highest F1-score across all five datasets, demonstrating its consistent performance in identifying functional modules. On the Collins dataset, our method obtains an F1-score higher than that of AdaPPI, which achieves the second-best performance. A similar improvement is observed on Krogan-Core, where the proposed method slightly outperforms AdaPPI. The performance gain is more noticeable on Krogan-Extended and DIP, where our method achieves higher F1-scores than all the compared approaches. On BioGRID, the proposed method also achieves the best F1-score, slightly surpassing GANE, which provides the second-best result. These findings indicate that the proposed framework maintains its effectiveness across PPI networks of different sizes and characteristics.
+ReLU achieves the highest F1-score on all three datasets, indicating a more favorable balance between precision and recall. It also provides the highest recall on each dataset, suggesting its effectiveness in identifying functional modules. In contrast, ELU generally favors precision at the expense of recall, achieving the highest precision on Collins and DIP. GELU provides competitive results, particularly on Krogan-Core, where its F1-score is close to that of ReLU.
 
-Considering the individual evaluation metrics, the proposed method also achieves the highest recall on Krogan-Core, Krogan-Extended, and DIP, indicating its ability to identify a larger proportion of reference functional modules. Although some competing methods obtain higher precision on individual datasets, our method provides a more favorable balance between precision and recall, resulting in consistently higher F1-scores. Furthermore, the proposed method achieves the highest accuracy on Collins and DIP, while its accuracy remains competitive on the other datasets. Overall, these results demonstrate the effectiveness of integrating GO-based functional information with PPI network structure through a graph attention architecture and a weighted overlapping-community detection objective. The consistent improvements in F1-score over both conventional clustering approaches and more recent learning-based methods support the suitability of the proposed framework for functional module identification in PPI networks.
+Overall, ReLU demonstrates the most consistent performance across the evaluated datasets, achieving the highest F1-score and recall in all cases. Although ELU and GELU occasionally provide higher precision, these improvements do not translate into better overall F1-scores. Therefore, ReLU is selected as the activation function for subsequent experiments.
 
-
-
-\begin{table*}[t]
+\begin{table*}[!h]
 	\centering
-	\caption{Performance comparison of the proposed method with existing approaches across five PPI datasets. Baseline results are reported as in AdaPPI~\cite{adappi}.}
+	\caption{Performance comparison of the proposed method with existing approaches across five PPI datasets. Baseline results are reported as in AdaPPI~\cite{chen2023adappi}.}
 	\label{table:results-comparison}
 	\scriptsize
 	\renewcommand{\arraystretch}{1.35}
@@ -419,7 +349,7 @@ Considering the individual evaluation metrics, the proposed method also achieves
 			& 0.732 & 0.198 & 0.311 & 0.176
 			& 0.612 & 0.112 & 0.189 & 0.152 \\
 			
-			MCL~\cite{mcl2007}
+			MCL~\cite{2012markov}
 			& 0.732 & 0.506 & 0.598 & 0.286
 			& 0.335 & 0.414 & 0.371 & 0.262
 			& 0.299 & 0.323 & 0.311 & 0.233 \\
@@ -469,7 +399,7 @@ Considering the individual evaluation metrics, the proposed method also achieves
 			& 0.680 & 0.485 & 0.566 & 0.233
 			& 0.559 & 0.356 & 0.435 & 0.208 \\
 			
-			AdaPPI~\cite{adappi}
+			AdaPPI~\cite{chen2023adappi}
 			& \textbf{0.967} & 0.586 & 0.730 & 0.284
 			& \textbf{0.834} & 0.533 & 0.650 & 0.239
 			& \textbf{0.743} & 0.493 & 0.592 & 0.238 \\
@@ -556,6 +486,85 @@ Considering the individual evaluation metrics, the proposed method also achieves
 	
 \end{table*}
 
+
+
+\subsection{Aggregated Thresholding and Input Features}
+
+This subsection investigates the effects of input feature representation and threshold selection on the performance of the proposed method across all five PPI datasets. Specifically, we examine the contribution of binary GO features and GO2Vec embeddings, both individually and in combination, under two thresholding strategies: a fixed threshold of $0.3$ and the proposed aggregated thresholding mechanism. The results are presented in Table~\ref{table:merge-thresholds-results}, providing an ablation analysis of the input features and thresholding strategy.
+
+The results demonstrate the effectiveness of the proposed aggregated thresholding strategy across all five datasets and different feature configurations. Compared with using a fixed threshold, aggregation consistently improves recall and F1-score, regardless of the input feature representation. This indicates that combining predictions obtained at different thresholds enables the model to identify a broader range of functional modules, including those that might be missed when relying on a single threshold. Although this improvement is generally accompanied by a slight reduction in precision, the overall increase in F1-score suggests a more favorable balance between precision and recall. Furthermore, accuracy also improves across all datasets and feature configurations, providing additional evidence of the benefits of the aggregation strategy.
+
+Regarding input feature representations, combining binary GO features with GO2Vec embeddings consistently achieves the highest F1-score among the three feature configurations across all five datasets, under both thresholding strategies. This observation highlights the complementary nature of these representations. While binary GO features encode the presence or absence of functional annotations, GO2Vec embeddings capture semantic relationships between GO terms. Their combination therefore provides the model with complementary functional information, leading to more effective identification of protein functional modules. Although individual feature representations may achieve higher precision in some cases, their combination provides a better overall balance between precision and recall.
+
+Finally, the combination of binary GO features and GO2Vec embeddings with the aggregated thresholding strategy achieves the best F1-score across all five datasets. This finding demonstrates that the benefits of integrating complementary biological features are further enhanced by the proposed threshold aggregation mechanism. In particular, the combined strategy improves the identification of functional modules while maintaining a favorable balance between precision and recall. Based on these observations, we adopt the combination of binary GO features and GO2Vec embeddings together with the aggregated thresholding strategy as the final configuration of our proposed method.
+
+\begin{table*}[!h]
+    \centering
+    \caption{Statistical comparison of reference and predicted modules in terms of size and overlap.}
+    \label{table:predicted-modules-size-stats}
+    \vspace{3mm}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+        \toprule
+        \textbf{Dataset} &
+        \textbf{Type} &
+        \makecell{\textbf{No. of}\\\textbf{Modules}} &
+        \textbf{Median} &
+        \makecell{\textbf{Std.}\\\textbf{Dev.}} &
+        \textbf{Min} &
+        \textbf{Max} &
+        \makecell{\textbf{Unique}\\\textbf{Proteins}} &
+        \makecell{\textbf{Overlapping}\\\textbf{Proteins}} &
+        \makecell{\textbf{Overlap}\\\textbf{(\%)}} \\
+        \midrule
+
+        Collins & Reference & 554  & 6 & 17.93 & 3 & 314 & 1256 & 1046 & 83.28 \\
+        Collins & Predicted & 453  & 12 & 8.89 & 3 & 63 & 1123 & 948 & 84.42 \\
+        \midrule
+
+        Krogan Core & Reference & 600  & 6 & 17.35 & 3 & 311 & 1394 & 1162 & 83.36 \\
+        Krogan Core & Predicted & 1525 & 7 & 3.76 & 3 & 23 & 1822 & 1467 & 80.52 \\
+        \midrule
+
+        Krogan Extended & Reference & 663 & 6 & 18.07 & 3 & 340 & 1626 & 1338 & 82.29 \\
+        Krogan Extended & Predicted & 1357 & 7 & 4.15 & 3 & 24 & 1661 & 1254 & 75.50 \\
+        \midrule
+
+        Biogrid & Reference & 788 & 6 & 21.33 & 3 & 439 & 2144 & 1692 & 78.92 \\
+        Biogrid & Predicted & 1348 & 10 & 7.3 & 3 & 46 & 2042 & 1620 & 79.33 \\
+        \midrule
+
+        DIP & Reference & 774 & 5 & 21.40 & 3 & 444 & 1974 & 1641 & 83.13 \\
+        DIP & Predicted & 1385 & 5 & 3.07 & 3 & 27 & 1710 & 1286 & 75.20 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}
+
+\begin{figure*}[!h]
+	\centering
+	\includegraphics[width=0.9\textwidth]{figures/complexes_vilon_plot.jpg}
+	\label{fig:complexe-sizes-vilon-plot}
+	\caption{Comparison of the size distributions of predicted functional modules and gold-standard modules}
+\end{figure*}
+
+\subsection{Comparing to Other Methods}
+
+To evaluate the effectiveness of the proposed method, we compare its performance with several existing approaches for protein functional module identification across five PPI datasets. The comparison includes traditional clustering algorithms, such as MCODE, MCL, ClusterOne, CMC, and COACH, as well as methods based on network representation learning and graph neural networks, including TADW-SC, GANE, DPCMNE, R-GMM-VGAE, Protein-AGC, and AdaPPI. For a fair comparison, the baseline results are adopted from AdaPPI~\cite{chen2023adappi}, and the results of the proposed method are obtained using the selected GAT architecture, W-NOCD loss, combined binary GO and GO2Vec features, and the proposed aggregated thresholding strategy. The results are presented in Table~\ref{table:results-comparison}.
+
+As shown in the table, the proposed method achieves the highest F1-score across all five datasets, demonstrating its consistent performance in identifying functional modules. On the Collins dataset, our method obtains an F1-score higher than that of AdaPPI, which achieves the second-best performance. A similar improvement is observed on Krogan-Core, where the proposed method slightly outperforms AdaPPI. The performance gain is more noticeable on Krogan-Extended and DIP, where our method achieves higher F1-scores than all the compared approaches. On BioGRID, the proposed method also achieves the best F1-score, slightly surpassing GANE, which provides the second-best result. These findings indicate that the proposed framework maintains its effectiveness across PPI networks of different sizes and characteristics.
+
+Considering the individual evaluation metrics, the proposed method also achieves the highest recall on Krogan-Core, Krogan-Extended, and DIP, indicating its ability to identify a larger proportion of reference functional modules. Although some competing methods obtain higher precision on individual datasets, our method provides a more favorable balance between precision and recall, resulting in consistently higher F1-scores. Furthermore, the proposed method achieves the highest accuracy on Collins and DIP, while its accuracy remains competitive on the other datasets. Overall, these results demonstrate the effectiveness of integrating GO-based functional information with PPI network structure through a graph attention architecture and a weighted overlapping-community detection objective. The consistent improvements in F1-score over both conventional clustering approaches and more recent learning-based methods support the suitability of the proposed framework for functional module identification in PPI networks.
+
+
+
+\begin{figure*}[!h]
+  \centering
+	\includegraphics[width=\textwidth]{figures/nested_complexes_plot.png}
+	\caption{Two examples of nested gold-standard modules (A and B) and their corresponding predictions by the proposed method on the DIP dataset. Green nodes represent proteins correctly predicted as members of the gold-standard modules, light green nodes indicate gold-standard proteins that were not recovered, red nodes represent proteins outside the gold-standard modules included to preserve connectivity among complex members, and yellow nodes denote proteins that are not part of the corresponding gold-standard modules. In each example, A-2 is nested within A-1, and B-2 is nested within B-1.}
+	\label{fig:nested_complexes}
+\end{figure*}
+
 \subsection{Statistical and Structural Analysis of Predicted Modules}
 
 
@@ -563,48 +572,48 @@ In this subsection, we examine the protein modules identified by the proposed me
 
 The results indicate that the predicted modules generally exhibit lower variability in their sizes than the reference modules. In particular, the standard deviation of module sizes is consistently lower for the predicted modules across all datasets. Their maximum sizes are also considerably smaller. However, these differences should be interpreted in the context of the underlying module-size distributions. In the reference sets, very large modules are relatively rare, while most modules fall within the small-to-medium size range. Consequently, the maximum size and standard deviation can be strongly influenced by a small number of exceptionally large modules. Therefore, comparing the complete distributions of module sizes, as illustrated in Figure~\ref{fig:complexe-sizes-vilon-plot}, provides a more comprehensive assessment of these differences.
 
-\begin{figure*}
-	\centering
-	\includegraphics[width=0.8\textwidth]{figures/complexes_vilon_plot.jpg}
-	\label{fig:complexe-sizes-vilon-plot}
-	\caption{Comparison of the size distributions of predicted functional modules and gold-standard modules}
-\end{figure*}
-
 We also examine the extent of overlap among modules by measuring the percentage of proteins assigned to more than one module. This percentage ranges from 78.92\% to 83.36\% in the reference sets and from 75.20\% to 84.42\% in the predicted sets. These results indicate that a substantial proportion of proteins participate in multiple modules, consistent with the inherently overlapping organization of protein complexes and functional modules. Although the predicted modules exhibit a lower overlap percentage in some datasets, in others, this value is comparable to or slightly higher than that of the reference sets. This suggests that the proposed method captures a considerable degree of the overlapping structure present in the reference modules.
 
-To further investigate the effectiveness of the aggregated threshold and its impact on recovering nested module pairs, we compare the proposed method using a fixed threshold of 0.3 with its aggregated-threshold strategy. As shown in Table~\ref{tab:nested-complex-recovery}, the aggregated threshold consistently achieves better recovery of nested module pairs across all datasets. The fixed threshold of 0.3 is selected for this comparison because it demonstrated relatively better performance among the evaluated fixed-threshold values. These findings suggest that aggregating predictions across multiple thresholds improves the ability of the proposed method to recover nested relationships between modules.
+Moreover, to study the effectiveness of the aggregated threshold and its impact on recovering nested module pairs, we compare the proposed method using a fixed threshold of 0.3 with its aggregated-threshold strategy. As shown in Table~\ref{tab:nested-complex-recovery}, the aggregated threshold consistently achieves better recovery of nested module pairs across all datasets. The fixed threshold of 0.3 is selected for this comparison because it demonstrated relatively better performance among the evaluated fixed-threshold values. These findings suggest that aggregating predictions across multiple thresholds improves the ability of the proposed method to recover nested relationships between modules.
+
+\begin{table}[!h]
+	\centering
+	\caption{Comparison of the recovery rate of nested module pairs using two thresholding methods.}
+	\label{tab:nested-complex-recovery}
+	\vspace{2mm}
+	\footnotesize
+	\setlength{\tabcolsep}{3pt}
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabular}{lccc}
+		\toprule
+		\textbf{Dataset} &
+		\textbf{No. of pairs} &
+		\multicolumn{2}{c}{\textbf{Recovery rate (\%)}} \\
+		\cmidrule(lr){3-4}
+		& &
+		\textbf{Aggregate} &
+		\textbf{Fixed (0.3)} \\
+		\midrule
+		Collins         & 1,014 & 23.87 & 11.05 \\
+		Krogan Core     & 995   & 17.09 & 9.35  \\
+		Krogan Extended & 1,017 & 22.71 & 11.01 \\
+		Biogrid         & 1,121 & 25.78 & 6.96  \\
+		DIP             & 1,158 & 19.60 & 6.65  \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
 
 Two examples of nested gold-standard modules from the DIP dataset and their corresponding predicted structures are presented in Figure~\ref{fig:nested_complexes}. In both examples, the smaller modules (A-2 and B-2) are nested within their respective larger modules (A-1 and B-1). The highlighted regions illustrate the correspondence between each nested module and its position within the larger module. These examples demonstrate the ability of the proposed method to capture nested module relationships, even when the predicted protein memberships do not perfectly match those of the reference modules.
 
-\begin{figure*}[t]
-	\includegraphics[width=\textwidth]{figures/nested_complexes_plot.png}
-	\caption{Two examples of nested gold-standard modules (A and B) and their corresponding predictions by the proposed method on the DIP dataset. Green nodes represent proteins correctly predicted as members of the gold-standard modules, light green nodes indicate gold-standard proteins that were not recovered, red nodes represent proteins outside the gold-standard modules included to preserve connectivity among complex members, and yellow nodes denote proteins that are not part of the corresponding gold-standard modules. In each example, A-2 is nested within A-1, and B-2 is nested within B-1.}
-	\label{fig:nested_complexes}
-\end{figure*}
-
-To further investigate the functional relevance of predicted modules that did not match any gold-standard complex, we performed GO enrichment analysis. For each unmatched predicted module, enrichment was assessed using a one-sided hypergeometric test. The background set consisted of all proteins in the corresponding PPI dataset that had at least one GO annotation in the considered ontology namespace including BP and MF. Accordingly, only proteins with available annotations in the selected namespace were retained in each predicted module.
-
-For each GO term, the number of proteins shared between the predicted module and the set of proteins annotated with that term was determined. Terms with fewer than two overlapping proteins were excluded from the analysis. The statistical significance of each GO term was evaluated using the hypergeometric survival function, which calculates the probability of observing at least $k$ overlapping proteins by chance. The corresponding $p$-value is defined as equation \ref{eq:p-value}.
-
-\begin{equation}
-p\text{-value} = P(X \geq k)
-= \sum_{i=k}^{\min(n,K)}
-\frac{\binom{K}{i}\binom{N-K}{n-i}}
-{\binom{N}{n}}
-\label{eq:p-value}
-\end{equation}
-
-where $N$ denotes the number of proteins in the background set, $n$ is the number of proteins in the predicted module after restricting it to annotated proteins, $K$ represents the number of background proteins annotated with the considered GO term, and $k$ is the number of proteins shared between the predicted module and the GO term. The resulting $p$-values were used to rank the enriched GO terms, with smaller values indicating stronger statistical evidence of functional enrichment.
-
-Overall, the statistical and structural analyses demonstrate that the proposed method identifies modules with reasonable size distributions while preserving a substantial degree of the overlapping organization observed in the reference sets. Furthermore, the comparison of thresholding strategies highlights the advantage of the aggregated threshold over a fixed threshold in recovering nested module relationships. The qualitative example also illustrates the method's ability to preserve such relationships in cases where the underlying reference modules exhibit nested structures. Taken together, these findings provide further evidence of the proposed method's ability to capture complex and overlapping modular structures in protein-protein interaction networks.
-
-\begin{table*}[t]
+\begin{table*}[!h]
 	\centering
-	\caption{Functional enrichment analysis of unmatched predicted protein complexes.}
+	\caption{Functional enrichment analysis of 4 unmatched predicted protein complexes.}
 	\label{tab:unmatched-complexes-enrichment}
 	\vspace{2mm}
-	\small
-	\renewcommand{\arraystretch}{1.2}
+	\footnotesize
+	\renewcommand{\arraystretch}{2}
 	\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}
 			c
 			>{\raggedright\arraybackslash}p{8.2cm}
@@ -655,65 +664,21 @@ Overall, the statistical and structural analyses demonstrate that the proposed m
 \end{table*}
 
 
-\begin{table*}[t]
-	\centering
-	\caption{Statistical comparison of reference and predicted modules in terms of size and overlap.}
-	\label{table:predicted-modules-size-stats}
-	\vspace{3mm}
-	\small % Slightly smaller font to ensure it fits well
-	\resizebox{\textwidth}{!}{
-	\begin{tabular}{llcccccccc}
-		\toprule
-		\textbf{Dataset} & \textbf{Type} & \textbf{No. of Modules} & \textbf{Median} & \textbf{Std. Dev.} & \textbf{Min} & \textbf{Max} & \textbf{Unique Proteins} & \textbf{Overlapping Proteins} & \textbf{Overlap \%} \\
-		\midrule
-		
-		Collins & Reference & 554  & 6  & 17.93 & 3 & 314 & 1256 & 1046 & 83.28 \\
-		Collins & Predicted & 453  & 12 & 8.89  & 3 & 63  & 1123 & 948  & 84.42 \\
-		\midrule
-		
-		Krogan Core & Reference & 600  & 6  & 17.35 & 3 & 311 & 1394 & 1162 & 83.36 \\
-		Krogan Core & Predicted & 1525 & 7  & 3.76  & 3 & 23  & 1822 & 1467 & 80.52 \\
-		\midrule
-		
-		Krogan Extended & Reference & 663  & 6  & 18.07 & 3 & 340 & 1626 & 1338 & 82.29 \\
-		Krogan Extended & Predicted & 1357 & 7  & 4.15  & 3 & 24  & 1661 & 1254 & 75.50 \\
-		\midrule
-		
-		Biogrid & Reference & 788  & 6  & 21.33 & 3 & 439 & 2144 & 1692 & 78.92 \\
-		Biogrid & Predicted & 1348 & 10 & 7.3  & 3 & 46  & 2042 & 1620 & 79.33 \\
-		\midrule
-		
-		DIP & Reference & 774  & 5  & 21.40 & 3 & 444 & 1974 & 1641 & 83.13 \\
-		DIP & Predicted & 1385 & 5  & 3.07  & 3 & 27  & 1710 & 1286 & 75.20 \\
-		\bottomrule
-	\end{tabular}
-}
-\end{table*}
 
-\begin{table}[t]
-	\centering
-	\caption{Comparison of the recovery rate of nested module pairs using two thresholding methods.}
-	\label{tab:nested-complex-recovery}
-	\vspace{2mm}
-	\small
-	\resizebox{\columnwidth}{!}{
-	\begin{tabular}{l c c c}
-		\toprule
-		\textbf{Dataset} &
-		\textbf{No. of nested pairs} &
-		\multicolumn{2}{c}{\textbf{Recovery rate (\%)}} \\
-		\cmidrule(lr){3-4}
-		&
-		&
-		\textbf{Aggregate threshold} &
-		\textbf{Fixed threshold 0.3} \\
-		\midrule
-		Collins          & 1014 & 23.87 & 11.05 \\
-		Krogan Core      & 995  & 17.09 & 9.35  \\
-		Krogan Extended  & 1017 & 22.71 & 11.01 \\
-		Biogrid          & 1121 & 25.78 & 6.96  \\
-		DIP              & 1158 & 19.60 & 6.65  \\
-		\bottomrule
-	\end{tabular}
-}
-\end{table}
+To further investigate the functional relevance of predicted modules that did not match any gold-standard complex, we performed GO enrichment analysis. For each unmatched predicted module, enrichment was assessed using a one-sided hypergeometric test. The background set consisted of all proteins in the corresponding PPI dataset that had at least one GO annotation in the considered ontology namespace including BP and MF. Accordingly, only proteins with available annotations in the selected namespace were retained in each predicted module.
+
+For each GO term, the number of proteins shared between the predicted module and the set of proteins annotated with that term was determined. Terms with fewer than two overlapping proteins were excluded from the analysis. The statistical significance of each GO term was evaluated using the hypergeometric survival function, which calculates the probability of observing at least $k$ overlapping proteins by chance. The corresponding $p$-value is defined as equation \ref{eq:p-value}.
+
+\begin{equation}
+p\text{-value} = P(X \geq k)
+= \sum_{i=k}^{\min(n,K)}
+\frac{\binom{K}{i}\binom{N-K}{n-i}}
+{\binom{N}{n}}
+\label{eq:p-value}
+\end{equation}
+
+where $N$ denotes the number of proteins in the background set, $n$ is the number of proteins in the predicted module after restricting it to annotated proteins, $K$ represents the number of background proteins annotated with the considered GO term, and $k$ is the number of proteins shared between the predicted module and the GO term. The resulting $p$-values were used to rank the enriched GO terms, with smaller values indicating stronger statistical evidence of functional enrichment.
+
+Overall, the statistical and structural analyses demonstrate that the proposed method identifies modules with reasonable size distributions while preserving a substantial degree of the overlapping organization observed in the reference sets. Furthermore, the comparison of thresholding strategies highlights the advantage of the aggregated threshold over a fixed threshold in recovering nested module relationships. The qualitative example also illustrates the method's ability to preserve such relationships in cases where the underlying reference modules exhibit nested structures. Taken together, these findings provide further evidence of the proposed method's ability to capture complex and overlapping modular structures in protein-protein interaction networks.
+
+

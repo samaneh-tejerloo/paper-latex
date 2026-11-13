@@ -1,0 +1,237 @@
+\section{Additional Experimental Details}
+
+\begin{table*}[!h]
+    \centering
+    \caption{Performance comparison of GATv2 and SuperGAT using binary GO features}
+    \label{table:GATv2-SuperGAT}
+    \footnotesize
+    \vspace{2mm}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c|c|c|c|c|c|c|c@{}}
+        \hline
+        \textbf{Dataset} & \textbf{Architecture} & \textbf{Precision} &
+        \textbf{Recall} & \textbf{F1} & \textbf{Accuracy} &
+        \textbf{NCP} & \textbf{NCB} \\
+        \hline
+
+        \multirow{3}{*}{Collins}
+        & GATv2    & 0.865 & 0.527 & 0.655 & \textbf{0.293} & 135 & 292 \\
+        & SuperGAT & \textbf{0.911} & 0.556 & 0.690 & 0.283 & 174 & 308 \\
+        & GAT      & 0.879 & \textbf{0.630} & \textbf{0.734} & 0.292 & \textbf{240} & \textbf{349} \\
+        \hline
+
+        \multirow{3}{*}{Krogan-Core}
+        & GATv2    & \textbf{0.669} & 0.548 & 0.603 & 0.264 & 172 & 329 \\
+        & SuperGAT & 0.666 & 0.553 & 0.604 & \textbf{0.268} & 211 & 332 \\
+        & GAT      & 0.655 & \textbf{0.605} & \textbf{0.629} & 0.261 & \textbf{266} & \textbf{363} \\
+        \hline
+
+        \multirow{3}{*}{DIP}
+        & GATv2    & \textbf{0.642} & 0.393 & 0.487 & 0.237 & 133 & 304 \\
+        & SuperGAT & 0.565 & 0.399 & 0.468 & 0.234 & 138 & 309 \\
+        & GAT      & 0.523 & \textbf{0.506} & \textbf{0.515} & \textbf{0.242} & \textbf{212} & \textbf{392} \\
+        \hline
+    \end{tabular*}
+\end{table*}
+
+\begin{table*}[!h]
+    \centering
+    \caption{Proposed Method performance at different fixed thresholds using different feature types on the Collins dataset.}
+    \label{tab:collins_result}
+    \vspace{2mm}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c c c c c c c c @{}}
+        \toprule
+        \textbf{Feature Type} & \textbf{Threshold} & \textbf{Precision} &
+        \textbf{Recall} & \textbf{F1} & \textbf{Accuracy} &
+        \textbf{NCP} & \textbf{NCB} \\
+        \midrule
+        Binary & 0.2 & 0.817 & 0.558 & 0.663 & 0.302 & 138 & 309 \\
+        Embedding & 0.2 & 0.893 & 0.477 & 0.621 & 0.292 & 108 & 264 \\
+        Binary + Embedding & 0.2 & 0.839 & 0.630 & 0.720 & 0.314 & 230 & 349 \\
+        \midrule
+        Binary & 0.3 & 0.889 & 0.563 & 0.689 & 0.286 & 112 & 312 \\
+        Embedding & 0.3 & 0.903 & 0.339 & 0.493 & 0.249 & 56 & 188 \\
+        Binary + Embedding & 0.3 & 0.882 & 0.594 & 0.710 & 0.294 & 150 & 329 \\
+        \midrule
+        Binary & 0.4 & 0.925 & 0.458 & 0.613 & 0.252 & 74 & 254 \\
+        Embedding & 0.4 & 0.966 & 0.204 & 0.337 & 0.192 & 28 & 113 \\
+        Binary + Embedding & 0.4 & 0.932 & 0.468 & 0.623 & 0.263 & 96 & 259 \\
+        \midrule
+        Binary & 0.5 & 0.938 & 0.417 & 0.577 & 0.235 & 61 & 231 \\
+        Embedding & 0.5 & 1.000 & 0.087 & 0.159 & 0.130 & 10 & 48 \\
+        Binary + Embedding & 0.5 & 0.945 & 0.437 & 0.598 & 0.244 & 69 & 242 \\
+        \midrule
+        Binary & 0.6 & 0.942 & 0.332 & 0.491 & 0.213 & 49 & 184 \\
+        Embedding & 0.6 & 1.000 & 0.031 & 0.060 & 0.072 & 3 & 17 \\
+        Binary + Embedding & 0.6 & 0.944 & 0.332 & 0.491 & 0.213 & 51 & 184 \\
+        \midrule
+        Binary & 0.7 & 0.949 & 0.255 & 0.401 & 0.190 & 37 & 141 \\
+        Embedding & 0.7 & 0.000 & 0.000 & 0.000 & 0.000 & 0 & 0 \\
+        Binary + Embedding & 0.7 & 0.949 & 0.255 & 0.401 & 0.190 & 37 & 141 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}
+
+\begin{table*}[!h]
+    \centering
+    \caption{Proposed Method performance at different fixed thresholds using different feature types on the Krogan Core dataset.}
+    \label{tab:krogan_core_result}
+    \vspace{2mm}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c c c c c c c c @{}}
+        \toprule
+        \textbf{Feature Type} & \textbf{Threshold} & \textbf{Precision} &
+        \textbf{Recall} & \textbf{F1} & \textbf{Accuracy} &
+        \textbf{NCP} & \textbf{NCB} \\
+        \midrule
+        Binary & 0.2 & 0.610 & 0.588 & 0.599 & 0.270 & 221 & 353 \\
+        Embedding & 0.2 & 0.601 & 0.528 & 0.562 & 0.275 & 167 & 317 \\
+        Binary + Embedding & 0.2 & 0.596 & 0.647 & 0.620 & 0.281 & 370 & 388 \\
+        \midrule
+        Binary & 0.3 & 0.632 & 0.590 & 0.610 & 0.263 & 208 & 354 \\
+        Embedding & 0.3 & 0.658 & 0.535 & 0.590 & 0.264 & 158 & 321 \\
+        Binary + Embedding & 0.3 & 0.633 & 0.635 & 0.634 & 0.274 & 349 & 381 \\
+        \midrule
+        Binary & 0.4 & 0.657 & 0.558 & 0.604 & 0.251 & 182 & 335 \\
+        Embedding & 0.4 & 0.682 & 0.487 & 0.568 & 0.243 & 118 & 292 \\
+        Binary + Embedding & 0.4 & 0.653 & 0.598 & 0.625 & 0.259 & 281 & 359 \\
+        \midrule
+        Binary & 0.5 & 0.671 & 0.512 & 0.581 & 0.243 & 139 & 307 \\
+        Embedding & 0.5 & 0.798 & 0.425 & 0.555 & 0.229 & 91 & 255 \\
+        Binary + Embedding & 0.5 & 0.698 & 0.570 & 0.628 & 0.253 & 208 & 342 \\
+        \midrule
+        Binary & 0.6 & 0.753 & 0.470 & 0.579 & 0.227 & 122 & 282 \\
+        Embedding & 0.6 & 0.806 & 0.288 & 0.425 & 0.198 & 54 & 173 \\
+        Binary + Embedding & 0.6 & 0.750 & 0.495 & 0.596 & 0.234 & 159 & 297 \\
+        \midrule
+        Binary & 0.7 & 0.786 & 0.420 & 0.547 & 0.217 & 99 & 252 \\
+        Embedding & 0.7 & 0.841 & 0.202 & 0.325 & 0.166 & 37 & 121 \\
+        Binary + Embedding & 0.7 & 0.783 & 0.442 & 0.565 & 0.223 & 123 & 265 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}
+
+
+\begin{table*}[!h]
+    \centering
+    \caption{Proposed Method performance at different fixed thresholds using different feature types on the Krogan Extended dataset.}
+    \label{tab:krogan_extended_result}
+    \vspace{2mm}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c c c c c c c c @{}}
+        \toprule
+        \textbf{Feature Type} & \textbf{Threshold} & \textbf{Precision} &
+        \textbf{Recall} & \textbf{F1} & \textbf{Accuracy} &
+        \textbf{NCP} & \textbf{NCB} \\
+        \midrule
+        Binary & 0.2 & 0.657 & 0.486 & 0.558 & 0.253 & 245 & 322 \\
+        Embedding & 0.2 & 0.694 & 0.395 & 0.504 & 0.248 & 145 & 262 \\
+        Binary + Embedding & 0.2 & 0.666 & 0.516 & 0.581 & 0.260 & 382 & 342 \\
+        \midrule
+        Binary & 0.3 & 0.652 & 0.471 & 0.546 & 0.241 & 202 & 312 \\
+        Embedding & 0.3 & 0.779 & 0.385 & 0.515 & 0.232 & 113 & 255 \\
+        Binary + Embedding & 0.3 & 0.691 & 0.507 & 0.585 & 0.251 & 308 & 336 \\
+        \midrule
+        Binary & 0.4 & 0.719 & 0.462 & 0.562 & 0.228 & 166 & 306 \\
+        Embedding & 0.4 & 1.000 & 0.317 & 0.454 & 0.210 & 76 & 210 \\
+        Binary + Embedding & 0.4 & 0.738 & 0.483 & 0.583 & 0.238 & 236 & 320 \\
+        \midrule
+        Binary & 0.5 & 0.801 & 0.413 & 0.545 & 0.213 & 133 & 274 \\
+        Embedding & 0.5 & 0.712 & 0.228 & 0.345 & 0.179 & 47 & 151 \\
+        Binary + Embedding & 0.5 & 0.773 & 0.427 & 0.550 & 0.220 & 177 & 283 \\
+        \midrule
+        Binary & 0.6 & 0.873 & 0.359 & 0.509 & 0.199 & 96 & 238 \\
+        Embedding & 0.6 & 0.784 & 0.146 & 0.247 & 0.135 & 29 & 97 \\
+        Binary + Embedding & 0.6 & 0.845 & 0.377 & 0.521 & 0.200 & 120 & 250 \\
+        \midrule
+        Binary & 0.7 & 0.902 & 0.309 & 0.461 & 0.178 & 74 & 205 \\
+        Embedding & 0.7 & 0.833 & 0.094 & 0.168 & 0.107 & 15 & 62 \\
+        Binary + Embedding & 0.7 & 0.889 & 0.332 & 0.483 & 0.183 & 88 & 220 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}
+
+
+\begin{table*}[!h]
+    \centering
+    \caption{Proposed Method performance at different fixed thresholds using different feature types on the BioGRID dataset.}
+    \label{tab:biogrid_result}
+    \vspace{2mm}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c c c c c c c c @{}}
+        \toprule
+        \textbf{Feature Type} & \textbf{Threshold} & \textbf{Precision} &
+        \textbf{Recall} & \textbf{F1} & \textbf{Accuracy} &
+        \textbf{NCP} & \textbf{NCB} \\
+        \midrule
+        Binary & 0.2 & 0.591 & 0.435 & 0.304 & 0.501 & 198 & 343 \\
+        Embedding & 0.2 & 0.538 & 0.371 & 0.297 & 0.439 & 128 & 292 \\
+        Binary + Embedding & 0.2 & 0.567 & 0.475 & 0.313 & 0.517 & 319 & 374 \\
+        \midrule
+        Binary & 0.3 & 0.675 & 0.452 & 0.276 & 0.541 & 164 & 356 \\
+        Embedding & 0.3 & 0.646 & 0.362 & 0.265 & 0.464 & 104 & 285 \\
+        Binary + Embedding & 0.3 & 0.662 & 0.494 & 0.283 & 0.565 & 258 & 389 \\
+        \midrule
+        Binary & 0.4 & 0.743 & 0.391 & 0.247 & 0.512 & 113 & 308 \\
+        Embedding & 0.4 & 0.639 & 0.311 & 0.238 & 0.418 & 78 & 245 \\
+        Binary + Embedding & 0.4 & 0.690 & 0.430 & 0.259 & 0.530 & 180 & 339 \\
+        \midrule
+        Binary & 0.5 & 0.843 & 0.329 & 0.221 & 0.473 & 86 & 259 \\
+        Embedding & 0.5 & 0.842 & 0.256 & 0.207 & 0.393 & 64 & 202 \\
+        Binary + Embedding & 0.5 & 0.841 & 0.369 & 0.233 & 0.513 & 143 & 291 \\
+        \midrule
+        Binary & 0.6 & 0.844 & 0.275 & 0.195 & 0.415 & 65 & 217 \\
+        Embedding & 0.6 & 0.840 & 0.164 & 0.173 & 0.274 & 42 & 129 \\
+        Binary + Embedding & 0.6 & 0.837 & 0.313 & 0.212 & 0.456 & 103 & 247 \\
+        \midrule
+        Binary & 0.7 & 0.875 & 0.193 & 0.163 & 0.316 & 42 & 152 \\
+        Embedding & 0.7 & 0.774 & 0.115 & 0.143 & 0.201 & 24 & 91 \\
+        Binary + Embedding & 0.7 & 0.831 & 0.232 & 0.184 & 0.363 & 64 & 183 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}
+
+
+\begin{table*}[!h]
+    \centering
+    \caption{Proposed Method performance at different fixed thresholds using different feature types on the DIP dataset.}
+    \label{tab:dip_result}
+    \vspace{2mm}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c c c c c c c c @{}}
+        \toprule
+        \textbf{Feature Type} & \textbf{Threshold} & \textbf{Precision} &
+        \textbf{Recall} & \textbf{F1} & \textbf{Accuracy} &
+        \textbf{NCP} & \textbf{NCB} \\
+        \midrule
+        Binary & 0.2 & 0.565 & 0.548 & 0.556 & 0.256 & 214 & 424 \\
+        Embedding & 0.2 & 0.578 & 0.415 & 0.483 & 0.247 & 134 & 321 \\
+        Binary + Embedding & 0.2 & 0.558 & 0.594 & 0.576 & 0.264 & 331 & 460 \\
+        \midrule
+        Binary & 0.3 & 0.614 & 0.522 & 0.564 & 0.240 & 199 & 404 \\
+        Embedding & 0.3 & 0.674 & 0.380 & 0.486 & 0.220 & 116 & 294 \\
+        Binary + Embedding & 0.3 & 0.621 & 0.558 & 0.588 & 0.244 & 293 & 432 \\
+        \midrule
+        Binary & 0.4 & 0.673 & 0.464 & 0.549 & 0.221 & 165 & 359 \\
+        Embedding & 0.4 & 0.741 & 0.313 & 0.440 & 0.197 & 83 & 242 \\
+        Binary + Embedding & 0.4 & 0.682 & 0.499 & 0.576 & 0.226 & 225 & 386 \\
+        \midrule
+        Binary & 0.5 & 0.731 & 0.382 & 0.502 & 0.200 & 122 & 296 \\
+        Embedding & 0.5 & 0.776 & 0.249 & 0.377 & 0.179 & 66 & 193 \\
+        Binary + Embedding & 0.5 & 0.736 & 0.407 & 0.524 & 0.207 & 170 & 315 \\
+        \midrule
+        Binary & 0.6 & 0.725 & 0.297 & 0.422 & 0.182 & 87 & 230 \\
+        Embedding & 0.6 & 0.764 & 0.158 & 0.261 & 0.156 & 42 & 122 \\
+        Binary + Embedding & 0.6 & 0.730 & 0.332 & 0.456 & 0.189 & 116 & 257 \\
+        \midrule
+        Binary & 0.7 & 0.775 & 0.231 & 0.356 & 0.159 & 69 & 179 \\
+        Embedding & 0.7 & 0.833 & 0.119 & 0.208 & 0.132 & 30 & 92 \\
+        Binary + Embedding & 0.7 & 0.793 & 0.266 & 0.399 & 0.171 & 92 & 206 \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}

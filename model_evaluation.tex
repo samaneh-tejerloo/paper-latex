@@ -1,23 +1,26 @@
+
+
 \section{Model Evaluation}
 \subsection{Baselines}
-To evaluate the proposed model, XXXX, and investigate the effectiveness of integrating complementary biological information into protein functional module identification, we compare it with representative methods spanning several methodological categories. First, we consider methods that rely primarily on the structural information of the PPI network, allowing us to assess the contribution of biological information beyond network topology. Second, we compare XXXX with methods that integrate complementary biological information, such as gene expression profiles and GO annotations, to improve the identification of functional modules. Finally, we evaluate XXXX against recent adaptive and learning-based approaches, including AGC and AdaPPI, which employ adaptive mechanisms to learn protein representations.
+To evaluate the proposed model, XXXX, and investigate the effectiveness of integrating complementary biological information into protein functional module identification, we compare it with representative methods spanning several methodological categories. First, we consider methods that rely primarily on the structural information of the PPI network, allowing us to assess the contribution of biological information beyond network topology. Second, we compare XXXX with methods that integrate complementary biological information, such as gene expression profiles and GO annotations, to improve the identification of functional modules. Finally, we evaluate XXXX against recent adaptive and learning-based approaches, including AGC~\cite{ProteinAGC2019} and AdaPPI~\cite{chen2023adappi}, which employ adaptive mechanisms to learn protein representations.
 
 \begin{enumerate}
 	\item \textbf{Graph structure-based methods}:
-	This category comprises methods that identify protein functional modules primarily from the topology of the PPI network, without incorporating additional biological information. These approaches exploit different structural properties of the network, including connectivity, local neighborhood relationships, density, and community structure. The methods considered in this category include Markov Clustering (MCL), Molecular Complex Detection (MCODE), Clustering with Maximal Cliques (CMC), and ClusterONE. In addition, we consider Protein Complexes from Coherent Partition (PC2P), which follows a different structural paradigm by formulating module identification as a graph partitioning problem and seeking a partition obtained through the removal of a minimum number of edges.
+    This category comprises methods that identify protein functional modules primarily from the topology of the PPI network, without incorporating additional biological information. These approaches exploit different structural properties of the network, including connectivity, local neighborhood relationships, density, and community structure. The methods considered in this category include Markov Clustering (MCL)~\cite{2012markov}, Molecular Complex Detection (MCODE)~\cite{2003mcode}, Clustering with Maximal Cliques (CMC)~\cite{cmc2009}, and ClusterONE~\cite{2012clusterone}. In addition, we consider Protein Complexes from Coherent Partition (PC2P)~\cite{pc2p2021}, which follows a different structural paradigm by formulating module identification as a graph partitioning problem and seeking a partition obtained through the removal of a minimum number of edges.
 	
 	\item \textbf{Graph structure and biological information-based methods}:
-	Methods in this category incorporate the PPI network structure together with complementary biological information, while employing different representation learning and module detection strategies. COACH employs a core-attachment strategy for functional module identification while incorporating gene expression profiles to improve the identification of functionally related proteins. GANE learns joint protein representations by integrating PPI network structure with GO information, after which a core-attachment strategy is applied to identify protein complexes. Similarly, TADW-SC integrates PPI structure and GO information to learn protein representations, but employs spectral clustering to identify protein modules. DPCMNE adopts a multi-level network embedding strategy to learn protein representations and subsequently applies a modified core-attachment approach for functional module detection.
+    Methods in this category incorporate the PPI network structure together with complementary biological information, while employing different representation learning and module detection strategies. COACH~\cite{2009core} employs a core-attachment strategy for functional module identification while incorporating gene expression profiles to improve the identification of functionally related proteins. GANE~\cite{2018embeding} learns joint protein representations by integrating PPI network structure with GO information, after which a core-attachment strategy is applied to identify protein complexes. Similarly, TADW-SC~\cite{berahmand2021spectral} integrates PPI structure and GO information to learn protein representations, but employs spectral clustering to identify protein modules. DPCMNE~\cite{dpcmne2021} adopts a multi-level network embedding strategy to learn protein representations and subsequently applies a modified core-attachment approach for functional module detection.
 	
-	More recent approaches employ graph neural network-based representation learning. AGC uses a graph convolutional approach based on a low-pass graph filter to learn protein representations, while R-GMM-VGAE employs a variational graph autoencoder combined with a Gaussian mixture model for graph-based clustering. AdaPPI further builds upon adaptive graph representation learning by introducing a node-specific mechanism for determining the degree of neighborhood aggregation. Specifically, it employs a recurrent neural network to estimate the saturation level of each node and uses this information to determine the appropriate number of graph convolution steps for its representation. The resulting representations are subsequently used within a core-attachment module identification framework. These methods allow us to evaluate XXXX against approaches that progressively incorporate more expressive and adaptive mechanisms for learning protein representations from PPI networks and complementary biological information.
+    More recent approaches employ graph neural network-based representation learning. AGC~\cite{ProteinAGC2019} uses a graph convolutional approach based on a low-pass graph filter to learn protein representations, while R-GMM-VGAE~\cite{RGMMVGAE2022} employs a variational graph autoencoder combined with a Gaussian mixture model for graph-based clustering. AdaPPI~\cite{chen2023adappi} further builds upon adaptive graph representation learning by introducing a node-specific mechanism for determining the degree of neighborhood aggregation. Specifically, it employs a recurrent neural network to estimate the saturation level of each node and uses this information to determine the appropriate number of graph convolution steps for its representation. The resulting representations are subsequently used within a core-attachment module identification framework. These methods allow us to evaluate XXXX against approaches that progressively incorporate more expressive and adaptive mechanisms for learning protein representations from PPI networks and complementary biological information.
 	
 \end{enumerate}
 
+
 \subsection{Evaluation Metrics}
 
-To ensure a fair comparison between the proposed method and existing approaches, particularly AdaPPI \cite{}, we follow the evaluation protocol adopted in previous studies and use the same evaluation metrics and gold-standard complexes. The performance of the methods is evaluated using precision, recall, F-score, and accuracy.
+To ensure a fair comparison between the proposed method and existing approaches, particularly AdaPPI \cite{chen2023adappi}, we follow the evaluation protocol adopted in previous studies and use the same evaluation metrics and gold-standard complexes. The performance of the methods is evaluated using precision, recall, F-score, and accuracy.
 
-Let $P$ denote the set of predicted protein functional modules and $B$ denote the corresponding set of reference modules in the gold standard. The correspondence between a predicted module $p \in P$ and a reference module $b \in B$ is quantified using the Neighborhood Affinity ($NA$) score, defined as equation \ref{eq:NA}.
+Let $P$ denote the set of predicted protein functional modules and $B$ denote the corresponding set of reference modules in the gold standard. The correspondence between a predicted module $p \in P$ and a reference module $b \in B$ is quantified using the Neighborhood Affinity ($NA$) score, defined as Equation \ref{eq:NA}.
 
 \begin{equation}
 	NA(p,b) =
@@ -28,7 +31,7 @@ Let $P$ denote the set of predicted protein functional modules and $B$ denote th
 
 where $v_p$ and $v_b$ denote the sets of proteins contained in the predicted module $p$ and the reference module $b$, respectively, and $|\cdot|$ denotes the cardinality of a set. The $NA$ score measures the degree of overlap between two protein modules while accounting for their respective sizes. A predicted module $p$ and a reference module $b$ are considered a match if their $NA$ score is greater than or equal to a predefined threshold $\varphi$. Following previous studies on protein functional module identification \cite{nonnegative}, we set $\varphi = 0.25$.
 
-Because a predicted module may match multiple reference modules, and a reference module may also be matched by multiple predicted modules, we separately define the number of matched predicted modules and matched reference modules. Specifically, $N_{cp}$ denotes the number of predicted modules that have at least one matching reference module, whereas $N_{cb}$ denotes the number of reference modules that have at least one matching predicted module. These quantities are defined as equation \ref{eq:ncb-and-ncp}.
+Because a predicted module may match multiple reference modules, and a reference module may also be matched by multiple predicted modules, we separately define the number of matched predicted modules and matched reference modules. Specifically, $N_{cp}$ denotes the number of predicted modules that have at least one matching reference module, whereas $N_{cb}$ denotes the number of reference modules that have at least one matching predicted module. These quantities are defined as Equation \ref{eq:ncb-and-ncp}.
 
 \begin{equation}
 	\begin{gathered}
@@ -69,6 +72,8 @@ Accuracy is calculated as the geometric mean of clustering-wise sensitivity ($Sn
 
 where $Sn$ measures the extent to which the proteins in the reference modules are recovered by the predicted modules, while $PPV$ measures the proportion of proteins assigned to predicted modules that correspond to proteins in the best-matching reference modules. They are defined as equations \ref{eq:sn} and \ref{eq:ppv} respectively.
 
+
+
 \begin{equation}
 	Sn =
 	\frac{
@@ -94,6 +99,8 @@ where $Sn$ measures the extent to which the proteins in the reference modules ar
 
 Here, $T_{ij}$ represents the number of shared proteins between reference module $i$ and predicted module $j$. Thus, $Sn$ evaluates the coverage of reference modules, whereas $PPV$ evaluates the correspondence between predicted modules and their best-matching reference modules. The resulting accuracy provides a measure that jointly considers both aspects of module correspondence without requiring an $NA$ threshold.
 
+
+
 %Modularity is metric to assess the quality of partitioning. Considering $m$ as number of edges, $k_i$ denoting the degree of node $i$, and $A$ as adjacency matrix modularity is defined as equation \ref{eq:modularity-partitioning}.
 %\begin{equation}
 %	\label{eq:modularity-partitioning}
@@ -106,7 +113,7 @@ Here, $T_{ij}$ represents the number of shared proteins between reference module
 %\end{equation}
 %where $|.|$ denotes the size of the set, and $\delta^{\prime}(c_i, c_j)=1$ if $|c_i \cap c_j| \geq 1$ and 0 otherwise. $\epsilon$ is a small positive number to avoid division by zero.
 
-Modularity is a widely used metric for evaluating the quality of a network partition. Let $m$ denote the total number of edges, $k_i$ denote the degree of node $i$, and $A$ denote the adjacency matrix of the network. The modularity of a non-overlapping community partition is defined as
+Modularity is a widely used metric for evaluating the quality of a network partition. Let $m$ denote the total number of edges, $k_i$ denote the degree of node $i$, and $A$ denote the adjacency matrix of the network. The modularity of a non-overlapping community partition is defined as Equation~\ref{eq:modularity-partitioning}.
 \begin{equation}
 	\label{eq:modularity-partitioning}
 	Q = \frac{1}{2m}\sum_{ij}
@@ -117,7 +124,7 @@ Modularity is a widely used metric for evaluating the quality of a network parti
 \end{equation}
 where $c_i$ denotes the community to which node $i$ is assigned, and $\delta(c_i,c_j)$ is the Kronecker delta, which is equal to $1$ when $c_i=c_j$ and $0$ otherwise. Thus, only pairs of nodes assigned to the same community contribute to the modularity.
 
-Since the functional modules considered in this study may overlap, the standard modularity measure is not directly applicable. Therefore, an overlapping version of modularity designed for weighted networks is employed to evaluate the quality of the identified overlapping modules. Let $A$ denote the weighted adjacency matrix, $k_i=\sum_j A_{ij}$ denote the weighted degree (i.e., the strength) of node $i$, and $c_i$ denote the set of communities to which node $i$ belongs. The overlapping modularity is defined as
+Since the functional modules considered in this study may overlap, the standard modularity measure is not directly applicable. Therefore, an overlapping version of modularity designed for weighted networks is employed to evaluate the quality of the identified overlapping modules. Let $A$ denote the weighted adjacency matrix, $k_i=\sum_j A_{ij}$ denote the weighted degree (i.e., the strength) of node $i$, and $c_i$ denote the set of communities to which node $i$ belongs. The overlapping modularity is defined as Equation~\ref{eq:modularity-overlapping}.
 \begin{equation}
 	\label{eq:modularity-overlapping}
 	Q_{\mathrm{ov}}
