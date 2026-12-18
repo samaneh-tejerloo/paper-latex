@@ -133,11 +133,11 @@
 
 In this section, we conduct a series of experiments to evaluate the proposed approach for functional module identification in PPI networks. We first investigate the effects of different loss functions and GNN architectures to identify the most suitable model configuration. Based on the results of this comparison, we further examine the aggregation mechanisms of JKNet and conduct an ablation study to evaluate the effect of different activation functions on model performance. The experimental analysis is organized into the following stages:
 
-\begin{itemize}
+\begin{enumerate}
 	\item Comparing the performance of different loss functions and GNN architectures
 	\item Analyzing the effect of different JKNet aggregation mechanisms
 	\item Comparing the performance of different activation functions
-\end{itemize}
+\end{enumerate}
 
 These experiments are conducted on three PPI datasets: Collins, Krogan-Core, and DIP, which are used for model architecture selection. BioGRID and Krogan-Extended are excluded from this stage and are subsequently used in the final comparison with existing methods. The improvements observed in the final results on these additional datasets provide further evidence supporting the effectiveness of the selected architecture and its suitability for functional module identification. In all experiments, binary GO features are used as input features from MF and BP subgraphs, and a threshold of $0.3$ is applied to the affiliation matrix to identify functional modules. The models are trained for 2,000 epochs on the Collins and Krogan-Core datasets and 5,000 epochs on the DIP dataset to accommodate the differences in dataset size.
 
@@ -679,6 +679,6 @@ p\text{-value} = P(X \geq k)
 
 where $N$ denotes the number of proteins in the background set, $n$ is the number of proteins in the predicted module after restricting it to annotated proteins, $K$ represents the number of background proteins annotated with the considered GO term, and $k$ is the number of proteins shared between the predicted module and the GO term. The resulting $p$-values were used to rank the enriched GO terms, with smaller values indicating stronger statistical evidence of functional enrichment.
 
-Overall, the statistical and structural analyses demonstrate that the proposed method identifies modules with reasonable size distributions while preserving a substantial degree of the overlapping organization observed in the reference sets. Furthermore, the comparison of thresholding strategies highlights the advantage of the aggregated threshold over a fixed threshold in recovering nested module relationships. The qualitative example also illustrates the method's ability to preserve such relationships in cases where the underlying reference modules exhibit nested structures. Taken together, these findings provide further evidence of the proposed method's ability to capture complex and overlapping modular structures in protein-protein interaction networks.
+Overall, the statistical and structural analyses demonstrate that the proposed method identifies modules with reasonable size distributions while preserving a substantial degree of the overlapping organization observed in the reference sets. Furthermore, the comparison of thresholding strategies highlights the advantage of the aggregated threshold over a fixed threshold in recovering nested module relationships. The qualitative example also illustrates the method's ability to preserve such relationships in cases where the underlying reference modules exhibit nested structures. Taken together, these findings provide further evidence of the proposed method's ability to capture complex and overlapping modular structures in PPI networks.
 
 
